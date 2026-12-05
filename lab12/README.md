@@ -10,6 +10,7 @@
 использованием* **sizeof**.
 
 Ответ:  
+
 ```
 class box {
 private:
@@ -30,7 +31,6 @@ box a(10, 8, 5);
 std::cout << sizeof(a) << std::endl;
 return 0;
 }
-
 ```
 
 ![](images/01.png)
@@ -43,6 +43,7 @@ return 0;
 класса. Объясните результат*
 
 Ответ:  
+
 ```
 #include <iostream>
 #include "box.hpp"
@@ -66,6 +67,7 @@ return 0;
 освобождать.*
 
 Ответ:  
+
 ```
 #include <iostream>
 #include "box.hpp"
@@ -93,11 +95,83 @@ return 0;
 куче, в статической памяти и на стеке. Выведите адреса полей.
 Объясните результат.*
 
+Ответ:  
+ 
+```
+#include <iostream>
+#include "box.hpp"
+int main() {
+box *heap = new box(1, 2, 3);
+static box stat(4, 5, 6);
+box stack(7, 8, 9);
+
+std::cout << "heap: " << std::endl;
+heap->printAdresses();
+std::cout << std::endl << "static: " << std::endl;
+stat.printAdresses();
+std::cout << std::endl << "stack: " << std::endl;
+stack.printAdresses();
+
+delete heap;
+return 0;
+}
+```
+
+Адреса полей length, width, height разные для каждого объекта, а адреса статического поля
+c одинаковый для всех объектов, потому что оно хранится в одном месте для всего класса  
+![](images/04.png)
+
 ### Задание 5 **(2)**
 
 *Напишите программу, которая продемонстрирует разницу между
 присваиванием* ```x=y``` *и* ```*x=*y```.
 
+Ответ:  
+
+```
+#include <iostream>
+#include "box.hpp"
+int main() {
+box *x = new box(1, 2, 3);
+box *y = new box(4, 5, 6);
+std::cout << "x before "; 
+x->print();
+std::cout << "y before ";
+y->print();
+std:: cout << std::endl;
+
+x = y;
+std::cout << "x after ";
+x->print();
+std::cout << "y after ";
+y->print();
+std:: cout << std::endl;
+
+x = new box(1, 2, 3);
+std::cout << "*x before "; 
+x->print();
+std::cout << "*y before "; 
+y->print();
+std:: cout << std::endl;
+
+*x = *y;
+std::cout << "*x after "; 
+x->print();
+std::cout << "*y after "; 
+y->print();
+std:: cout << std::endl;
+
+delete x;
+delete y;
+return 0;
+}
+```
+
+x = y копирует сам адрес, из-за чего оба указателя начинают ссылаться на один и тот же
+оюъект памяти. ```*x = *y``` разымёновывает указатели и копирует само содержимое объекта,
+при этом указатели остаются ссылаться на свои разные объекта  
+
+![](images/05.png)
 
 ### Задание 6 **(3)**
 
@@ -117,6 +191,48 @@ private :
 * *работала инициализация* ```rational r(-2, 3);```
 * *работала инициализация* ```rational t = r;```
 
+Ответ:  
+
+```
+#include <iostream>
+#include "rational.hpp"
+int main() {
+rational r1;
+rational r2 = 3;
+rational r3(-2, 3);
+rational r4 = r3;                    
+r1.print();
+r2.print();
+r3.print();
+r4.print();
+return 0;
+}
+```
+
+```
+class rational {
+private:
+long long nom;
+unsigned long long denom;
+
+public:
+rational(): nom(0), denom(1) {}
+rational(long long n): nom(n), denom(1){}
+rational(long long n, unsigned long long d): nom(n), denom(d){}
+rational(const rational &other): nom(other.nom), denom(other.denom){}
+
+void print() {
+std::cout << nom << "/" << denom << std::endl;
+}
+};
+```
+
+Конструктор по умолчанию создаёт 0/1, коонструктор с одним аргументом позволяет писать
+```rational r = 3```, конструктор с двумя аргументами для ```rational r(-2, 3)```, копирующий
+конструктор для ```rational t = r```  
+
+![](images/06.png)
+
 ### Задание 7 **(2)**
 
 *Напишите программу на Python в которой будет определяться
@@ -125,6 +241,11 @@ private :
 точки.*
 
 *Напишите программу для проверки работы методов.*
+
+*Выведите словарь полей объекта и ссылку на класс объекта, используя*
+**__dict__** *и* **__class__**.
+
+*В отчете опишите особенности объектной модели Python, которые видны из этого примера.*
 
 Ответ:  
 ```
@@ -157,6 +278,7 @@ print("B =", b)
 *Напишите программу для проверки работы методов.*
 
 Ответ:  
+
 ```
 class Point:
     def __init__(self, x, y):
@@ -193,6 +315,36 @@ print(x)
 
 *Проверьте работоспособность функции.*
 
+Ответ:  
+
+```
+class Point:
+    def __init__(self, x, y):
+        self.x = x
+        self.y = y
+    def __str__(self):
+        return '(' + str(self.x) + ':' + str(self.y) + ')'
+
+class Rectangle:
+    def __init__(self, tl, rd):
+        self.topleft = tl
+        self.rightdown = rd
+    def __str__(self):
+        return '|' + str(self.topleft) + '-' + str(self.rightdown) + '|'
+
+def area(self):
+    width = abs(self.topleft.x - self.rightdown.x)
+    height = abs(self.topleft.y - self.rightdown.y)
+    return width * height
+
+Rectangle.area = area
+
+x = Rectangle(Point(10, 0), Point(0, 8))
+print("area =", x.area())
+```
+
+![](images/09.png)
+
 ### Задание 10 **(2)**
 
 *Добавьте в программу класс* **Segment** *с двумя полями типа*
@@ -208,6 +360,47 @@ print(x)
 
 *Проверьте работу методов до и после изменения типа.*
 
+Ответ:  
+
+```
+class Point:
+    def __init__(self, x, y):
+        self.x = x
+        self.y = y
+    def __str__(self):
+        return '(' + str(self.x) + ':' + str(self.y) + ')'
+
+class Rectangle:
+    def __init__(self, tl, rd):
+        self.topleft = tl
+        self.rightdown = rd
+    def __str__(self):
+        return '|' + str(self.topleft) + '-' + str(self.rightdown) + '|'
+
+class Segment:
+    def __init__(self, p1, p2):
+        self.start = p1
+        self.end = p2
+    def __str__(self):
+        return '[' + str(self.start) + '-' + str(self.end) + ']'
+    def length(self):
+        dx = self.end.x - self.start.x
+        dy = self.end.y - self.start.y
+        return (dx**2 + dy**2)**0.5
+
+x = Rectangle(Point(10, 0), Point(0, 8))
+print("type:", type(x))
+print(x)
+
+x.__class__ = Segment
+x.start = x.topleft
+x.end = x.rightdown
+print("type after change:", type(x))
+print(x)
+print("length:", x.length())
+```
+
+![](images/10.png)
 
 ## Дополнительные задания
 
