@@ -50,6 +50,25 @@ int main () {
 }
 ```
 
+Ответ:  
+![](images/03.png)  
+
+
+Ошибка в том, что ```std::get<i>(t)``` требует константу времени компиляции, а i - это 
+переменная времени выполнения. Шаблонный параметр ```std::get``` должен быть известен
+на этапе компиляции  
+
+```
+#include <iostream>
+#include <tuple>
+
+int main() {
+    std::tuple<int, int, double, double> t = {1, 2, 3, 4.5};
+    std::cout << std::get<0>(t) << std::get<1>(t) << std::get<2>(t) << std::get<3>(t);
+}
+```
+
+![](images/03_1.png)
 
 ### Задание 4 **(2)**
 
@@ -63,6 +82,12 @@ std::vector v(100);
 std::vector <int> v(100, 0);
 std::vector v(100, 0);
 ```
+
+Ответ:  
+```std::vector <int> v(100);``` - допустимо всегда. тип явно указан
+```std::vector v(100);``` - допустимо всегда. тип явно указан
+```std::vector <int> v(100, 0);``` - допустимо с C++17. Работает автоматический вывод типа шаблона из агрументов конструктора
+```std::vector v(100, 0);``` - недопустимо. Автоматический вывод типа шаблона не может однозначно вывести тип, потому что конструктор ```vector(size_type, const T&)``` не имеет deduction guide для такого случая, и компилятор не понимает, что *100* - это размер, а *0* - значение
 
 
 ### Задание 5 **(3)**
@@ -108,6 +133,7 @@ int main () {
 
 *Проверьте ее
 работу с контейнерами* **list**, **vector**, **set** *и типами* **int** *и* **double**.
+
 ```
 #include <iostream>
 #include <vector>
@@ -127,6 +153,37 @@ int main () {
 }
 ```
 
+Ответ:  
+
+```
+#include <iostream>
+#include <vector>
+#include <set>
+#include <list>
+#include <algorithm>
+
+template <typename T>
+auto range(const T &container) {
+     auto mn = *std::min_element(container.begin(), container.end());
+     auto mx = *std::max_element(container.begin(), container.end());
+     return mx - mn;
+}
+
+int main () {
+    std::vector v1 ={1, 2, 3, 4, 5};
+    std::vector v2 ={1.1, 2.2, 3.3, 4.4, 5.5};
+    std::cout << range(v1) << ' ' << range(v2) << std::endl;
+    std::set s1 ={1 , 2, 3 , 4, 5};
+    std::set s2 ={1.1 , 2.2 , 3.3 , 4.4 , 5.5};
+    std::cout << range (s1) << ' ' << range(s2) << std::endl;
+    std::list l1 = {1, 2, 3, 4, 5};
+    std::list l2 = {1.1, 2.2, 3.3, 4.4, 5.5};
+    std::cout << range (l1) << ' ' << range(l2) << std::endl;
+    return 0;
+}
+```
+
+![](images/06.png)
 
 ### Задание 7 **(3)**
 
@@ -164,6 +221,47 @@ constexpr inline T ipow (int N, T x){
         return ipow (N/2 , x*x) * x;
 }
 ```
+
+Ответ:  
+1. Различия в результатах нет, обе функции считают x^N одинаково  
+2. Первая функция вычисляется на этапе компиляции, вторая - во время выполнения  
+3. Вторая лучше тем, что можно передавать N как обычную переменную, не нужно знать степень на этапе компиляции  
+4. Первая лучше тем, что результат известен на этапе компиляции, нет накладных расходов на вызов функции во время выполнения  
+5. Обе эти функции являются рекурсивными. Первая - рекурсия шаблонов на этапе компиляции, вторая - обычная рекурсия функций  
+
+```
+#include <iostream>
+
+template <int N, typename T>
+constexpr __attribute__((always_inline)) T ipow(T x) {
+     if constexpr (N == 1) {
+        return x;
+     } else if (N % 2 == 0) {
+        return ipow<N/2>(x * x);
+     } else {
+        return ipow<N/2>(x * x) * x
+     }
+}
+
+template <typename T>
+constexpr inline T ipow(int N, T x) {
+     if (N == 1) {
+        return x;
+     } else if (N % 2 == 0) {
+        return ipow(N/2, x * x);
+     } else {
+        return ipow(N/2, x * x) * x;
+     }
+}
+
+int main() {
+    std::cout << ipow<10>(2) << std::endl;
+    std::cout << ipow(10, 2) << std::endl;
+}
+```
+
+![](imahes/07.png)
+
 ### Задание 8 **(3)**
 
 *Запишите шаблонный класс* **numerator** *с одним шаблонным

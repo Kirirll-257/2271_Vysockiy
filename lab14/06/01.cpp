@@ -2,19 +2,13 @@
 #include <vector>
 #include <set>
 #include <list>
+#include <algorithm>
 
 template <typename T>
 auto range(const T &container) {
-     typename T::value_type emin = *container.begin();
-     typename T::value_type emax = *container.begin();
-     for (auto x:container) {
-         if (x < emin) {
-             emin = x;
-         } if (x > emax) { 
-             emax = x;
-         }
-     }
-     return emax-emin;
+     auto mn = *std::min_element(container.begin(), container.end());
+     auto mx = *std::max_element(container.begin(), container.end());
+     return mx - mn;
 }
 
 int main () {
